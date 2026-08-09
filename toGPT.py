@@ -39,7 +39,7 @@ def generate_directory_structure(paths):
             continue  # Игнорируем пути, которые не существуют
 
     if not all_paths:
-        print("Не найдено допустимых файлов или директорий.")
+        print("No valid files or directories found.")
         return ""
 
     common_prefix = os.path.commonpath(all_paths)
@@ -81,7 +81,7 @@ def read_files(paths):
             continue  # Игнорируем несуществующие пути
 
     if not all_files:
-        print("Не найдено допустимых файлов.")
+        print("No valid files found.")
         return ""
 
     common_prefix = os.path.commonpath(all_files)
@@ -115,7 +115,7 @@ def read_single_file(file_path, common_prefix):
     try:
         content = _read_file_with_fallback(file_path)
     except Exception as e:
-        content = f"Ошибка чтения файла: {e}"
+        content = f"Error reading file: {e}"
 
     relative_path = os.path.relpath(file_path, common_prefix)
     separator = "=" * 10 + f" {relative_path} " + "=" * 10
@@ -156,16 +156,16 @@ def deliver_output(content, message, use_stdout=False):
     try:
         pyperclip.copy(content)
     except pyperclip.PyperclipException as exc:
-        print("Не удалось получить доступ к системному буферу обмена.", file=sys.stderr)
+        print("Could not access the system clipboard.", file=sys.stderr)
         if sys.platform.startswith("linux"):
             print(
-                "Для Wayland установите wl-clipboard, для X11 — xclip или xsel. "
-                "Либо повторите команду с --stdout.",
+                "Install wl-clipboard for Wayland, or xclip/xsel for X11. "
+                "Alternatively, retry with --stdout.",
                 file=sys.stderr,
             )
         else:
-            print("Повторите команду с --stdout.", file=sys.stderr)
-        print(f"Подробности: {exc}", file=sys.stderr)
+            print("Retry with --stdout.", file=sys.stderr)
+        print(f"Details: {exc}", file=sys.stderr)
         return 2
 
     print(message)
@@ -182,7 +182,7 @@ def main(argv=None):
             return 1
         return deliver_output(
             directory_structure,
-            "Структура директорий скопирована в буфер обмена.",
+            "Directory structure copied to the clipboard.",
             args.stdout,
         )
     elif args.content:
@@ -191,7 +191,7 @@ def main(argv=None):
             return 1
         return deliver_output(
             formatted_content,
-            "Содержимое файлов скопировано в буфер обмена.",
+            "File contents copied to the clipboard.",
             args.stdout,
         )
     else:
@@ -199,10 +199,10 @@ def main(argv=None):
         formatted_content = read_files(paths)
         if not directory_structure or not formatted_content:
             return 1
-        final_output = f"# СТРУКТУРА СВЯЗАННЫХ ФАЙЛОВ:\n{directory_structure}\n\nСОДЕРЖИМОЕ ФАЙЛОВ:\n{formatted_content}"
+        final_output = f"# RELATED FILE STRUCTURE:\n{directory_structure}\n\nFILE CONTENTS:\n{formatted_content}"
         return deliver_output(
             final_output,
-            "Содержимое структуры директорий и файлов скопировано в буфер обмена.",
+            "Directory structure and file contents copied to the clipboard.",
             args.stdout,
         )
 

@@ -35,6 +35,17 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertIn("hello", copy.call_args.args[0])
 
+    def test_clipboard_confirmation_supports_cp1252_stdout(self):
+        output = io.BytesIO()
+        stdout = io.TextIOWrapper(output, encoding="cp1252")
+
+        with mock.patch.object(toGPT.pyperclip, "copy"), contextlib.redirect_stdout(stdout):
+            result = toGPT.main(["--content", str(self.root / "example.txt")])
+        stdout.flush()
+
+        self.assertEqual(result, 0)
+        self.assertIn(b"File contents copied", output.getvalue())
+
     def test_clipboard_error_suggests_stdout(self):
         stderr = io.StringIO()
         error = pyperclip.PyperclipException("no backend")
