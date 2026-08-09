@@ -1,107 +1,155 @@
-# 📂 toGPT
+# toGPT
 
-A handy Python script to quickly and easily copy the directory structure and contents of multiple files and folders directly to your clipboard. Ideal for preparing structured inputs for AI models (such as ChatGPT), enabling seamless review and feedback on complex project setups.
+`toGPT` is a small command-line tool that copies a directory tree, file
+contents, or both to the clipboard. It is useful for preparing project context
+for ChatGPT and other LLMs.
 
-## 🚀 Features
+## Install
 
-* Copy **directory structure** only.
-* Copy **file contents** only.
-* Copy both **directory structure and file contents**.
-* Process **individual files**, **folders**, or **multiple paths** simultaneously.
-* Automatically excludes unnecessary files/directories (e.g., `.git`, `node_modules`, `__pycache__`, etc.).
+The recommended installation uses `uv`. It installs the application directly
+from this repository into an isolated environment and exposes `togpt`
+globally. Cloning the repository, installing Git, and activating a virtual
+environment are not required.
 
-## 📥 Installation
+| Method | Isolated | Windows | macOS | Linux |
+| --- | --- | --- | --- | --- |
+| `uv tool` | Yes | Yes | Yes | Yes |
+| `pipx` | Yes | Yes | Yes | Yes |
 
-Clone or download the repository:
+### uv tool (recommended)
 
-```shell
-git clone https://github.com/your-username/toGPT.git
-```
-
-### Setup for PowerShell
-
-Edit your PowerShell profile:
+If `uv` is already installed:
 
 ```shell
-notepad $PROFILE
+uv tool install https://github.com/nikmedoed/toGPT/archive/refs/heads/main.zip
 ```
 
-Add the following function, replacing the path with your actual script location:
+If the command is not found after installation, run `uv tool update-shell` and
+open a new terminal.
+
+Install `uv` first when necessary:
 
 ```powershell
-function toGPT {
-    & "python" "D:\your\path\toGPT\toGPT.py" @Args
-}
+# Windows (WinGet)
+winget install --id Astral-sh.uv -e
 ```
-
-Save and restart your PowerShell session.
-
-### Setup bash / zsh
 
 ```shell
-chmod +x toGPT.py 
-sudo ln -sf /pathToScript/toGPT.py /usr/local/bin/toGPT
+# macOS (Homebrew)
+brew install uv
+
+# Linux/macOS standalone installer
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-## 🎯 Usage
+On Windows without WinGet:
 
-Basic command structure:
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Update to the latest commit from `main`, or remove the application, with:
 
 ```shell
-toGPT <path> [options]
+uv tool install --force https://github.com/nikmedoed/toGPT/archive/refs/heads/main.zip
+uv tool uninstall togpt
 ```
 
-### Examples
+### pipx (without uv, isolated)
 
-* Copy structure **and** contents of the current directory:
+Use this when Python and `pipx` are already available:
 
 ```shell
-toGPT .
+pipx install https://github.com/nikmedoed/toGPT/archive/refs/heads/main.zip
 ```
 
-* Copy **only the structure** of a folders and files set:
+For example, install `pipx` through the system package manager:
+
+```powershell
+# Windows
+winget install Python.Pipx
+pipx ensurepath
+```
 
 ```shell
-toGPT .\project_folder -s
+# macOS
+brew install pipx
+pipx ensurepath
+
+# Ubuntu/Debian
+sudo apt install pipx
+pipx ensurepath
 ```
 
-* Copy **only the contents** of specific files:
+Open a new terminal after `ensurepath`.
+
+Update or remove the `pipx` installation with:
 
 ```shell
-toGPT .\file1.py .\file2.js -c
+pipx install --force https://github.com/nikmedoed/toGPT/archive/refs/heads/main.zip
+pipx uninstall togpt
 ```
 
-* Copy structure and contents from multiple folders and files:
+For local development, run this from a checkout:
 
 ```shell
-toGPT .\folder1 ..\folder2\subfolder somefile.txt .\folder1\otherfile.txt
+uv tool install --editable .
 ```
 
-The output will be automatically copied to your clipboard.
+### Linux clipboard support
 
-## ⚙️ Command-line Options
+Linux needs a clipboard command supplied by the desktop environment. Install
+one of these if `togpt` reports that no clipboard backend is available:
 
-* `-s`: Copy only the directory structure.
-* `-c`: Copy only the file contents.
+```shell
+# Wayland (Ubuntu/Debian)
+sudo apt install wl-clipboard
 
-If neither option is provided, the script defaults to copying both structure and contents.
+# X11 (Ubuntu/Debian)
+sudo apt install xclip
+```
 
-## 🗃 Excluded by Default
+On Fedora use `sudo dnf install wl-clipboard` or `sudo dnf install xclip`; on
+Arch use `sudo pacman -S wl-clipboard` or `sudo pacman -S xclip`.
 
-The script automatically ignores common temporary and system folders/files, such as:
+For SSH sessions, containers, CI, or machines without a graphical clipboard,
+use `--stdout` and redirect or pipe the generated context instead.
 
-* `.git`
-* `node_modules`
-* `.venv`
-* `__pycache__`
-* `build`, `dist`
+## Usage
 
-## 🧠 Use Cases
+```text
+togpt [OPTIONS] PATH [PATH ...]
+```
 
-* Quickly preparing structured inputs for GPT models.
-* Efficiently handling code reviews and collaboration.
-* Documenting project structures clearly and easily.
+Examples:
 
----
+```shell
+# Copy the current directory tree and its file contents
+togpt .
 
-Enjoy streamlined interactions with your AI assistant! ✨🚀
+# Copy only the tree
+togpt --structure ./project
+
+# Copy only the contents of selected files
+togpt --content file1.py file2.js
+
+# Print instead of copying (works in SSH, containers, and CI)
+togpt --stdout . > context.txt
+```
+
+Options:
+
+- `-s`, `--structure`: copy only the directory tree.
+- `-c`, `--content`: copy only file contents.
+- `-h`, `--help`: show command help.
+- `--version`: show the installed version.
+- `--stdout`: print the result instead of accessing the clipboard.
+
+The legacy mixed-case command `toGPT` is also installed. Prefer lowercase
+`togpt`, which behaves consistently across case-sensitive and case-insensitive
+systems.
+
+## Excluded by default
+
+Common generated or private directories and files are skipped, including
+`.git`, `.venv`, `node_modules`, `__pycache__`, `build`, `dist`, and `target`.

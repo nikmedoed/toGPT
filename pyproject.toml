@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "togpt"
+version = "0.2.0"
+description = "Copy a project tree and file contents to the clipboard for use with LLMs"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "pyperclip>=1.11.0",
+]
+authors = [
+    { name = "nikmedoed" },
+]
+keywords = ["clipboard", "cli", "llm", "chatgpt"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+]
+[project.urls]
+Homepage = "https://github.com/nikmedoed/toGPT"
+Repository = "https://github.com/nikmedoed/toGPT.git"
+
+[project.scripts]
+togpt = "toGPT:main"
+toGPT = "toGPT:main"
+
+[tool.setuptools]
+py-modules = ["toGPT"]

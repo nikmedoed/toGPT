@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
+import argparse
 import os
 import sys
 import pyperclip
+
+__version__ = "0.2.0"
 
 exclude = {
     "__pycache__",
@@ -118,32 +121,90 @@ def read_single_file(file_path, common_prefix):
     separator = "=" * 10 + f" {relative_path} " + "=" * 10
     return f"{separator}\n{content}"
 
-def main():
-    # Считываем аргументы командной строки
-    args = sys.argv[1:]
-    paths = [arg for arg in args if not arg.startswith('-')]
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="togpt",
+        description=(
+            "Copy a directory tree and file contents to the clipboard for use "
+            "with an LLM."
+        ),
+    )
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument(
+        "-s", "--structure", action="store_true", help="copy only the directory tree"
+    )
+    output.add_argument(
+        "-c", "--content", action="store_true", help="copy only file contents"
+    )
+    parser.add_argument(
+        "--stdout",
+        action="store_true",
+        help="write the result to standard output instead of the clipboard",
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
+    parser.add_argument("paths", nargs="+", help="files or directories to process")
+    return parser
 
-    if not paths:
-        print("Не указаны пути для обработки.")
-        return
 
-    only_structure = '-s' in args
-    only_code = '-c' in args
+def deliver_output(content, message, use_stdout=False):
+    if use_stdout:
+        print(content)
+        return 0
 
-    if only_structure:
+    try:
+        pyperclip.copy(content)
+    except pyperclip.PyperclipException as exc:
+        print("Не удалось получить доступ к системному буферу обмена.", file=sys.stderr)
+        if sys.platform.startswith("linux"):
+            print(
+                "Для Wayland установите wl-clipboard, для X11 — xclip или xsel. "
+                "Либо повторите команду с --stdout.",
+                file=sys.stderr,
+            )
+        else:
+            print("Повторите команду с --stdout.", file=sys.stderr)
+        print(f"Подробности: {exc}", file=sys.stderr)
+        return 2
+
+    print(message)
+    return 0
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    paths = args.paths
+
+    if args.structure:
         directory_structure = generate_directory_structure(paths)
-        pyperclip.copy(directory_structure)
-        print("Структура директорий скопирована в буфер обмена.")
-    elif only_code:
+        if not directory_structure:
+            return 1
+        return deliver_output(
+            directory_structure,
+            "Структура директорий скопирована в буфер обмена.",
+            args.stdout,
+        )
+    elif args.content:
         formatted_content = read_files(paths)
-        pyperclip.copy(formatted_content)
-        print("Содержимое файлов скопировано в буфер обмена.")
+        if not formatted_content:
+            return 1
+        return deliver_output(
+            formatted_content,
+            "Содержимое файлов скопировано в буфер обмена.",
+            args.stdout,
+        )
     else:
         directory_structure = generate_directory_structure(paths)
         formatted_content = read_files(paths)
+        if not directory_structure or not formatted_content:
+            return 1
         final_output = f"# СТРУКТУРА СВЯЗАННЫХ ФАЙЛОВ:\n{directory_structure}\n\nСОДЕРЖИМОЕ ФАЙЛОВ:\n{formatted_content}"
-        pyperclip.copy(final_output)
-        print("Содержимое структуры директорий и файлов скопировано в буфер обмена.")
+        return deliver_output(
+            final_output,
+            "Содержимое структуры директорий и файлов скопировано в буфер обмена.",
+            args.stdout,
+        )
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
