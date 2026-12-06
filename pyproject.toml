@@ -31,5 +31,15 @@ Repository = "https://github.com/nikmedoed/toGPT.git"
 togpt = "toGPT:main"
 toGPT = "toGPT:main"
 
+[project.optional-dependencies]
+gui = ["tkinterdnd2>=0.4.3"]
+
+[project.gui-scripts]
+togpt-gui = "togpt_gui:main"
+
 [tool.setuptools]
 py-modules = ["toGPT"]
+packages = ["togpt_gui"]
+
+[tool.setuptools.package-data]
+togpt_gui = ["copy-files.ico"]

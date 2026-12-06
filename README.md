@@ -1,6 +1,6 @@
 # toGPT
 
-`toGPT` is a small command-line tool that copies a directory tree, file
+`toGPT` is a desktop and command-line tool that copies a directory tree, file
 contents, or both to the clipboard. It is useful for preparing project context
 for ChatGPT and other LLMs.
 
@@ -116,6 +116,32 @@ For SSH sessions, containers, CI, or machines without a graphical clipboard,
 use `--stdout` and redirect or pipe the generated context instead.
 
 ## Usage
+
+### Desktop window on Windows
+
+From a local checkout, install the GUI extra and add a shortcut to the current
+user's Start menu. The GUI uses Tk, which is included in standard Windows
+Python distributions.
+
+```powershell
+uv tool install --editable ".[gui]"
+uv tool update-shell
+```
+
+Open a new PowerShell window in the checkout and run:
+
+```powershell
+.\install-start.ps1
+```
+
+Search for **toGPT** in Start, or run `togpt-gui`. To keep it in the pinned
+section, right-click the Start result and choose **Pin to Start**. Select the
+output mode, then drop files or folders onto the window or click the drop area
+to open a file or folder picker. The result goes straight to the clipboard.
+To remove the shortcut, delete
+`toGPT.lnk` from `shell:Programs`.
+
+### Command line
 
 ```text
 togpt [OPTIONS] PATH [PATH ...]
