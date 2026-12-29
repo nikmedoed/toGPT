@@ -12,20 +12,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Use the Intel runner pool to avoid repeated macOS ARM queue cancellations.
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
         python-version: ["3.9", "3.14"]
         exclude:
           - os: ubuntu-latest
             python-version: "3.9"
-          - os: macos-latest
-            python-version: "3.14"
         include:
           # setup-python provides Python 3.9 for Ubuntu 24.04, but not 26.04.
           - os: ubuntu-24.04
             python-version: "3.9"
-          # Split macOS checks between the ARM and Intel runner pools.
-          - os: macos-26-intel
-            python-version: "3.14"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
